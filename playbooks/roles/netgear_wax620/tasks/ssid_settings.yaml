@@ -44,10 +44,12 @@
         {{ (netgear_wax620_ssid_settings_response.content | from_json).system.wlanSettings.wlanSettingTable.ssidGetDetails['SSID' ~ (item.slot + 1)].wlan1['vap' ~ item.slot] }}
   when: |-
     netgear_wax620_ssid_current.wlan0.ssid != item.name
+    or (netgear_wax620_ssid_current.wlan0.vapProfileStatus | string) != (item.wlan0_enabled | ternary('1', '0'))
     or (netgear_wax620_ssid_current.wlan0.vlanID | string) != (item.vlan_id | string)
     or netgear_wax620_ssid_current.wlan0.accessControlGroup != item.access_control_group
     or netgear_wax620_ssid_current.wlan0.presharedKey != item.key
     or netgear_wax620_ssid_current.wlan1.ssid != item.name
+    or (netgear_wax620_ssid_current.wlan1.vapProfileStatus | string) != (item.wlan1_enabled | ternary('1', '0'))
     or (netgear_wax620_ssid_current.wlan1.vlanID | string) != (item.vlan_id | string)
     or netgear_wax620_ssid_current.wlan1.accessControlGroup != item.access_control_group
     or netgear_wax620_ssid_current.wlan1.presharedKey != item.key

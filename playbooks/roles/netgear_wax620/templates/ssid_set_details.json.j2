@@ -1,5 +1,4 @@
 {% set common = {
-  'vapProfileStatus': '1',
   'ieee80211w': '1',
   'ssid': item.name,
   'oweMode': '0',
@@ -45,8 +44,8 @@
       'wlanSettingTable': {
         'ssidSetDetails': {
           'SSID' ~ (item.slot + 1): {
-            'wlan0': {'vap' ~ item.slot: common | combine({'fixedMulticastRate': '11'})},
-            'wlan1': {'vap' ~ item.slot: common | combine({'fixedMulticastRate': '24'})},
+            'wlan0': {'vap' ~ item.slot: common | combine({'vapProfileStatus': item.wlan0_enabled | ternary('1', '0'), 'fixedMulticastRate': '11'})},
+            'wlan1': {'vap' ~ item.slot: common | combine({'vapProfileStatus': item.wlan1_enabled | ternary('1', '0'), 'fixedMulticastRate': '24'})},
           },
         },
       },

@@ -30,13 +30,19 @@ netgear_wax620_ssids:
     key: "{{ wap_key }}"
     vlan_id: "{{ vlan_trusted.id }}"
     access_control_group: group3
+    wlan0_enabled: false
+    wlan1_enabled: true
   - slot: 1
     name: 127.0.0.1-iot
     key: "{{ wap_iot_key }}"
     vlan_id: "{{ vlan_iot.id }}"
     access_control_group: group3
+    wlan0_enabled: true
+    wlan1_enabled: false
   - slot: 2
     name: 127.0.0.1-guest
     key: "{{ wap_guest_key }}"
     vlan_id: "{{ vlan_guest.id }}"
     access_control_group: group3
+    wlan0_enabled: true
+    wlan1_enabled: false

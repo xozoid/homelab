@@ -2,6 +2,14 @@
 - name: Create exporters
   hosts: docker0.nibbler
   tasks:
+    - name: Configure plant sensor JSON exporter
+      tags: [plant_monitoring]
+      become: true
+      ansible.builtin.copy:
+        src: files/plant-json-exporter.yaml
+        dest: /etc/plant-json-exporter.yaml
+        mode: "0644"
+      register: plant_json_exporter_config
     - name: Install pihole-exporter for dns0
       become: true
       community.docker.docker_container:
@@ -102,6 +110,7 @@
   hosts: docker0.nibbler
   roles:
     - role: prometheus
+      tags: [plant_monitoring]
       become: true
       prometheus_network: services
       prometheus_management_network: "{{ 'vlan-' + vlan_management.name }}"
@@ -113,6 +122,28 @@
       prometheus_grafana_user: "{{ admin }}"
       prometheus_grafana_password: "{{ grafana_admin_password }}"
       prometheus_jobs:
+        - name: apollo-plants
+          scrape_interval: 60s
+          metrics_path: /probe
+          plant_sensors:
+            - name: branch
+              ip: "{{ ip_branch }}"
+            - name: phyll
+              ip: "{{ ip_phyll }}"
+          plant_metrics:
+            - soil_moisture
+            - air_temperature
+            - air_humidity
+            - ltr390_light
+            - ltr390_uv_index
+            - soil_temperature
+          relabel_configs:
+            - source_labels: [__address__]
+              target_label: __param_target
+            - source_labels: [__param_target]
+              target_label: instance
+            - target_label: __address__
+              replacement: "127.0.0.1:7979"
         - name: dns
           static_configs:
             - targets: ["{{ ip_dns_exporter_0 }}:9617"]
@@ -148,3 +179,22 @@
         - name: nummus
           static_configs:
             - targets: ["nummus:8001"]
+- name: Run plant sensor exporter
+  hosts: docker0.nibbler
+  tasks:
+    - name: Install plant sensor JSON exporter
+      tags: [plant_monitoring]
+      become: true
+      community.docker.docker_container:
+        name: plant-json-exporter
+        image: quay.io/prometheuscommunity/json-exporter:v0.7.0
+        image_name_mismatch: recreate
+        network_mode: container:prometheus
+        command: --config.file=/config.yaml --web.listen-address=127.0.0.1:7979
+        log_driver: "{{ docker_log_driver }}"
+        log_options: "{{ docker_log_options }}"
+        restart: "{{ plant_json_exporter_config.changed or prometheus_container.changed }}"
+        restart_policy: unless-stopped
+        state: started
+        volumes:
+          - /etc/plant-json-exporter.yaml:/config.yaml:ro

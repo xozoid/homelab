@@ -34,7 +34,17 @@ scrape_configs:
 {% endif %}
     metrics_path: {{ item.metrics_path | default("/metrics") }}
     static_configs:
+{% if item.plant_sensors is defined %}
+{% for plant in item.plant_sensors %}
+{% for metric in item.plant_metrics %}
+      - targets: ["http://{{ plant.ip }}/sensor/{{ metric }}"]
+        labels:
+          host: "{{ plant.name }}"
+{% endfor %}
+{% endfor %}
+{% else %}
 {{ item.static_configs | to_yaml | indent(6, true) }}
+{% endif %}
 {% if "params" in item %}
     params:
 {{ item.params | to_yaml | indent(6, true) }}

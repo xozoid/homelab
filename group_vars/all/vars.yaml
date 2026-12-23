@@ -48,6 +48,8 @@ vlan_guest:
 # 200 - 254: DHCP
 ip_uptime: "{{ vlan_management.ip }}.3"
 ip_prometheus: "{{ vlan_management.ip }}.20"
+ip_branch: "10.80.1.101"
+ip_phyll: "10.80.1.100"
 # ip_blackbox_exporter: "{{ vlan_management.ip }}.22"
 ip_dns_exporter_0: "{{ vlan_management.ip }}.23"
 ip_dns_exporter_1: "{{ vlan_management.ip }}.24"

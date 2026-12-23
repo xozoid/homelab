@@ -1,0 +1,9 @@
+---
+modules:
+  default:
+    metrics:
+      - name: apollo_plant_sensor_value
+        help: Current reading from an Apollo plant sensor
+        path: '{.value}'
+        labels:
+          sensor: '{.id}'

@@ -21,6 +21,10 @@
         nibbler.lan.bradleydavis.tech: "{{ hostvars['nibbler'].ip_management }}"
         pfsense.lan.bradleydavis.tech: "{{ hostvars['pfsense.nibbler'].ip_management }}"
       uptime_monitors_http:
+        - name: branch plant sensor
+          url: "http://{{ ip_branch }}/"
+        - name: phyll plant sensor
+          url: "http://{{ ip_phyll }}/"
         - name: DNS Primary GUI
           url: "https://dns0.{{ domain_lan }}"
         - name: DNS Secondary GUI
